@@ -7,8 +7,6 @@ const COVERED = [
   "*://*.facebook.com/*",
   "*://*.threads.net/*",
   "*://*.threads.com/*",
-  "*://*.x.com/*",
-  "*://*.twitter.com/*",
 ];
 
 chrome.runtime.onInstalled.addListener(async () => {

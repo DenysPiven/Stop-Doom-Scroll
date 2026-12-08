@@ -139,41 +139,6 @@
     }
   },
   {
-    "id": 9,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "extensionPath": "/blocked.html?what=x"
-      }
-    },
-    "condition": {
-      "requestDomains": [
-        "x.com",
-        "twitter.com"
-      ],
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
-    "id": 10,
-    "priority": 1,
-    "action": {
-      "type": "block"
-    },
-    "condition": {
-      "requestDomains": [
-        "x.com",
-        "twitter.com"
-      ],
-      "resourceTypes": [
-        "sub_frame"
-      ]
-    }
-  },
-  {
     "id": 11,
     "priority": 2,
     "action": {
