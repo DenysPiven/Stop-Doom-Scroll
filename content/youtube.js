@@ -1,7 +1,25 @@
 (() => {
+  // Studio only lists the user's own videos: leave it untouched.
+  if (location.hostname === "studio.youtube.com") return;
+
   const { install, hide } = window.__stopDoomScroll;
 
   const isBlockedUrl = (url) => /^\/shorts(\/|$)/i.test(url.pathname);
+
+  // The block screen gets the video id and lets the user's own Shorts through.
+  const blockedUrl = (url) => {
+    const params = new URLSearchParams({ what: "shorts" });
+    const id = url.pathname.match(/^\/shorts\/([\w-]{11})(\/|$)/i)?.[1];
+    if (id) params.set("v", id);
+    // Keeps the highlighted comment when a notification points at one.
+    const comment = url.searchParams.get("lc");
+    if (id && comment) params.set("lc", comment);
+    return chrome.runtime.getURL(`blocked.html?${params}`);
+  };
+
+  // Notifications (bell menu and full page) always keep their Shorts links.
+  const isNotificationLink = (a) =>
+    !!a.closest("ytd-multi-page-menu-renderer, ytd-notification-renderer, ytm-notification-renderer");
 
   // Labels YouTube uses for the Shorts tab / chip across common locales.
   const SHORTS_LABELS = new Set(["shorts", "шортси", "шорты", "short", "courts métrages"]);
@@ -45,6 +63,7 @@
 
     // Any remaining tile that links to /shorts/.
     document.querySelectorAll('a[href^="/shorts"], a[href*="youtube.com/shorts"]').forEach((a) => {
+      if (isNotificationLink(a)) return;
       hide(
         a.closest(
           [
@@ -64,16 +83,16 @@
     });
   };
 
-  install({ what: "shorts", isBlockedUrl, sweep });
+  install({ what: "shorts", isBlockedUrl, sweep, blockedUrl, isGatedLink: isNotificationLink });
 
   // YouTube's own router event fires before the URL changes.
   document.addEventListener(
     "yt-navigate-start",
     (e) => {
       const url = e.detail?.url;
-      if (url && isBlockedUrl(new URL(url, location.href))) {
-        location.replace(chrome.runtime.getURL("blocked.html?what=shorts"));
-      }
+      if (!url) return;
+      const target = new URL(url, location.href);
+      if (isBlockedUrl(target)) location.replace(blockedUrl(target));
     },
     true
   );

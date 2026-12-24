@@ -2,6 +2,8 @@
 // Strips Shorts out of YouTube's data (initial page data and API responses)
 // so they are never rendered, instead of being hidden after they appear.
 (() => {
+  // Studio only lists the user's own videos: leave it untouched.
+  if (location.hostname === "studio.youtube.com") return;
   if (window.__sdsYouTubeData) return;
   window.__sdsYouTubeData = true;
 

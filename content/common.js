@@ -6,18 +6,22 @@
   const blockedPage = (what) =>
     chrome.runtime.getURL(`blocked.html?what=${encodeURIComponent(what)}`);
 
-  function install({ what, isBlockedUrl, sweep }) {
+  // blockedUrl: optional, builds the block screen URL for a specific address.
+  // isGatedLink: optional, links that stay clickable and open the block screen,
+  // which then decides whether the target is allowed.
+  function install({ what, isBlockedUrl, sweep, blockedUrl = () => blockedPage(what), isGatedLink }) {
     let redirected = false;
 
     const check = (href = location.href) => {
       if (redirected) return true;
-      if (!isBlockedUrl(new URL(href, location.href))) return false;
+      const url = new URL(href, location.href);
+      if (!isBlockedUrl(url)) return false;
       redirected = true;
       // Stop any media that may already be playing before we leave.
       document.querySelectorAll("video, audio").forEach((m) => {
         try { m.pause(); m.removeAttribute("src"); m.load(); } catch {}
       });
-      location.replace(blockedPage(what));
+      location.replace(blockedUrl(url));
       return true;
     };
 
@@ -53,6 +57,15 @@
       let url;
       try { url = new URL(a.getAttribute("href"), location.href); } catch { return; }
       if (url.origin === location.origin && isBlockedUrl(url)) {
+        if (isGatedLink?.(a)) {
+          // Modified and middle clicks open a new tab natively; rules.json and
+          // the background rule handle that page load.
+          if (e.type !== "click" || e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          location.assign(blockedUrl(url));
+          return;
+        }
         e.preventDefault();
         e.stopImmediatePropagation();
       }
