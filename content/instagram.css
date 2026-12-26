@@ -5,13 +5,25 @@ a[href*="/reel/"],
 div:has(> a[href="/reels/"]),
 div:has(> span > a[href="/reels/"]),
 
-/* Feed posts that are reels */
-article:has(a[href*="/reel/"]),
-article:has(a[href*="/reels/audio/"]),
-
 /* Reels shared in Direct messages */
 [role="main"] [role="article"]:has(svg[aria-label="Clip"]),
 [role="main"] [role="article"]:has(svg[aria-label="Reel"]),
 [role="main"] [role="article"]:has(svg[aria-label="Рілс"]) {
   display: none !important;
+}
+
+/* Feed posts that are reels. Collapsed instead of display: none: the feed is
+   virtualized and only moves on when it can observe every post's box, so a
+   post without a box leaves the feed stuck on an empty screen. */
+article:has(a[href*="/reel/"]),
+article:has(a[href*="/reels/audio/"]),
+article[data-sds-collapsed] {
+  display: block !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
 }
